@@ -25,6 +25,7 @@ import android.os.Message;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
@@ -74,6 +75,9 @@ public class MainActivity extends Activity {
     // sempre. Vigia curto com rotas limitadas e status em segundos.
     private static final long LIMITE_CARREGANDO_POS_CAPTCHA_MS = 12000;
     private static final int MAX_RECUPERACOES_CARREGANDO = 4;
+    private static final long CAPTCHA_SEGURAR_MS = 3500;
+    private static final long CAPTCHA_TOQUE_MS = 80;
+    private static final long CAPTCHA_ESPERA_BONECO_SEGURE_MS = 900;
     private final String[] etapas = {
         "1. Clicar em Criar conta na página oficial",
         "2. Usuário inventado pelo robô",
@@ -133,6 +137,8 @@ public class MainActivity extends Activity {
     private boolean iniciando = false;
     // v2.4: vigia do carregamento infinito depois da verificacao humana.
     private boolean captchaVisto = false;
+    private boolean captchaAutoFeito = false;
+    private String acessCache = null;
     private long carregandoPosCaptchaDesde = 0;
     private int tentativasCarregandoPosCaptcha = 0;
     private boolean contaCriadaSalvaPreliminar = false;
@@ -199,7 +205,7 @@ public class MainActivity extends Activity {
 
         LinearLayout topo = new LinearLayout(this); topo.setOrientation(LinearLayout.VERTICAL);
         topo.setBackgroundColor(Color.rgb(0, 90, 180)); topo.setPadding(36, 26, 36, 18);
-        topo.addView(texto("🤖 Robô Hotmail Superior v2.8", 24, Color.WHITE, true));
+        topo.addView(texto("🤖 Robô Hotmail Superior v2.9", 24, Color.WHITE, true));
         topo.addView(texto("Uma conta por vez • no captcha você clica no bonequinho e segura; o código o robô pega na recuperação", 14, Color.WHITE, false));
         raiz.addView(topo);
 
@@ -353,7 +359,7 @@ public class MainActivity extends Activity {
                 pararRobo(); etapa = 0; tentativasEmail = 0;
                 codigoPedidoEm = 0; codigoEvitar = ""; codigoEmailHora = "";
                 buscaCodigoVisivel = false; recupAguardandoLogin = false; recupRecarregamentos = 0;
-                captchaVisto = false; carregandoPosCaptchaDesde = 0;
+                captchaVisto = false; captchaAutoFeito = false; carregandoPosCaptchaDesde = 0;
                 tentativasCarregandoPosCaptcha = 0; contaCriadaSalvaPreliminar = false;
                 senha.setText(""); codigo.setText(""); senhaContaMemoria = ""; contaSalvaChave = "";
                 gerarUsuario(); salvar(); atualizar();
@@ -501,7 +507,7 @@ public class MainActivity extends Activity {
             tentativasEmail = 0;
             codigoPedidoEm = 0; codigoEvitar = ""; codigoEmailHora = "";
                 buscaCodigoVisivel = false; recupAguardandoLogin = false; recupRecarregamentos = 0;
-                captchaVisto = false; carregandoPosCaptchaDesde = 0;
+                captchaVisto = false; captchaAutoFeito = false; carregandoPosCaptchaDesde = 0;
                 tentativasCarregandoPosCaptcha = 0; contaCriadaSalvaPreliminar = false;
             codigo.setText("");
             try {
@@ -557,6 +563,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (!webAberta) { comecarRobo(); return; }
+            captchaAutoFeito = false;
             pausado = false;
             robotAtivo = true;
             motorRodando = false;
@@ -597,6 +604,76 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    private String lerAcessibilidade() {
+        if (acessCache != null) return acessCache;
+        try {
+            BufferedReader br = new BufferedReader(new InputStreamReader(getAssets().open("acessibilidade.js"), "UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            String linha;
+            while ((linha = br.readLine()) != null) sb.append(linha).append('\n');
+            br.close();
+            acessCache = sb.toString();
+            return acessCache;
+        } catch (Exception e) { return ""; }
+    }
+
+    private void dispararCaptchaAutomatico() {
+        if (captchaAutoFeito) return;
+        captchaAutoFeito = true;
+        String js = lerAcessibilidade();
+        if (js.isEmpty()) {
+            status.setText("✋ Verificação humana é sua parte: clique no bonequinho ao lado de Pressione e segure e depois pressione e segure.");
+            return;
+        }
+        try {
+            web.evaluateJavascript(js, valor -> {
+                try {
+                    if (valor == null || valor.equals("null")) { captchaAutoFeito = false; return; }
+                    // evaluateJavascript devolve string JSON entre aspas escapadas
+                    String limpo = valor;
+                    if (limpo.startsWith("\"")) {
+                        limpo = new JSONObject("{\"v\":" + limpo + "}").getString("v");
+                    }
+                    JSONObject r = new JSONObject(limpo);
+                    if (!r.optBoolean("ok")) {
+                        captchaAutoFeito = false;
+                        status.setText("✋ Não achei o bonequinho sozinho. Clique no bonequinho ao lado de Pressione e segure e depois pressione e segure.");
+                        return;
+                    }
+                    float esc = web.getScale();
+                    JSONObject b = r.getJSONObject("boneco");
+                    JSONObject s = r.getJSONObject("segure");
+                    final float bx = (float) (b.getDouble("x") * esc), by = (float) (b.getDouble("y") * esc);
+                    final float sx = (float) (s.getDouble("x") * esc), sy = (float) (s.getDouble("y") * esc);
+                    tocarNativo(bx, by);
+                    handler.postDelayed(() -> segurarNativo(sx, sy, CAPTCHA_SEGURAR_MS), CAPTCHA_ESPERA_BONECO_SEGURE_MS);
+                    status.setText("🤖 Cliquei no bonequinho e estou segurando o botão ao lado. Quando passar, continuo sozinho na recuperação.");
+                } catch (Throwable t) {
+                    captchaAutoFeito = false;
+                    status.setText("✋ Verificação humana é sua parte: clique no bonequinho ao lado de Pressione e segure e depois pressione e segure.");
+                }
+            });
+        } catch (Throwable t) {
+            captchaAutoFeito = false;
+        }
+    }
+
+    private void eventoToque(int acao, float x, float y) {
+        long agora = SystemClock.uptimeMillis();
+        MotionEvent ev = MotionEvent.obtain(agora, agora, acao, x, y, 0);
+        try { web.dispatchTouchEvent(ev); } finally { ev.recycle(); }
+    }
+
+    private void tocarNativo(float x, float y) {
+        eventoToque(MotionEvent.ACTION_DOWN, x, y);
+        handler.postDelayed(() -> eventoToque(MotionEvent.ACTION_UP, x, y), CAPTCHA_TOQUE_MS);
+    }
+
+    private void segurarNativo(float x, float y, long ms) {
+        eventoToque(MotionEvent.ACTION_DOWN, x, y);
+        handler.postDelayed(() -> eventoToque(MotionEvent.ACTION_UP, x, y), ms);
     }
 
     private void rodarMotor() {
@@ -710,7 +787,8 @@ public class MainActivity extends Activity {
                 captchaVisto = true;
                 carregandoPosCaptchaDesde = 0;
                 tentativasCarregandoPosCaptcha = 0;
-                status.setText("✋ Verificação humana é sua parte: clique no bonequinho ao lado de Pressione e segure e depois pressione e segure. Quando passar, o robô continua sozinho na recuperação.");
+                status.setText("🤖 Verificação humana: clicando no bonequinho e segurando o botão ao lado sozinho...");
+                dispararCaptchaAutomatico();
                 break;
             case "recuperacao-botao":
                 etapa = 6;

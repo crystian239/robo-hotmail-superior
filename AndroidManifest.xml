@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.crystian.robohotmail" android:versionCode="19" android:versionName="2.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.crystian.robohotmail" android:versionCode="20" android:versionName="2.9">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <application android:label="Robô Hotmail Superior" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:supportsRtl="true">
