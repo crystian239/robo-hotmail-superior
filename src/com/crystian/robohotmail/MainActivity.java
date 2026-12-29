@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
 
         LinearLayout topo = new LinearLayout(this); topo.setOrientation(LinearLayout.VERTICAL);
         topo.setBackgroundColor(Color.rgb(0, 90, 180)); topo.setPadding(36, 26, 36, 18);
-        topo.addView(texto("🤖 Robô Hotmail Superior v2.8", 24, Color.WHITE, true));
+        topo.addView(texto("🤖 Robô Hotmail Superior v2.9", 24, Color.WHITE, true));
         topo.addView(texto("Uma conta por vez • no captcha você clica no bonequinho e segura; o código o robô pega na recuperação", 14, Color.WHITE, false));
         raiz.addView(topo);
 
