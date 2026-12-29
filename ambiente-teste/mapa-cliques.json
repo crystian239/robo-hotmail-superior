@@ -1,0 +1,56 @@
+{
+  "sucesso": true,
+  "horaEmail": "23:27",
+  "quadros": [
+    {
+      "tela": "menu",
+      "estado": "(print 20:19, antes da rodada)",
+      "nota": "Menu de categorias já aberto, sem 3 tracinhos: Entrada, Principal 99+, Social, Promoções, Atualizações 1 novas, Marcadores",
+      "cliques": []
+    },
+    {
+      "tela": "atualizacoes",
+      "estado": "recup-atualizacoes",
+      "nota": "robô reconheceu o menu aberto e clicou na linha Atualizações 1 novas visível",
+      "cliques": [
+        {
+          "tela": "menu",
+          "alvo": "linha do menu aberto: Atualizações 1 novas"
+        }
+      ]
+    },
+    {
+      "tela": "email-aberto",
+      "estado": "recup-abrindo-email:23:27",
+      "nota": "robô achou a linha sem link \"Equipe de contas da Micr.\" das 23:27 e clicou na linha inteira para entrar, sem caixinha/estrela",
+      "cliques": [
+        {
+          "tela": "atualizacoes",
+          "alvo": "linha inteira: Equipe de contas da Micr."
+        }
+      ]
+    },
+    {
+      "tela": "email-aberto",
+      "estado": "codigo:••••••|23:27",
+      "nota": "robô rolou até a linha \"Código de segurança: ••••••\", pegou o código das 23:27 e parou de procurar",
+      "cliques": [
+        {
+          "tela": "email-aberto",
+          "alvo": "rolou até: Código de segurança"
+        }
+      ]
+    },
+    {
+      "tela": "cadastro",
+      "estado": "codigo",
+      "nota": "voltou ao cadastro: 6 caixinhas preenchidas (••••••) e clicou Verificar: sim",
+      "cliques": [
+        {
+          "tela": "cadastro",
+          "alvo": "botão Verificar"
+        }
+      ]
+    }
+  ]
+}

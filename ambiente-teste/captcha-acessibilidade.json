@@ -1,0 +1,48 @@
+{
+  "versao": "2.7",
+  "ambiente": "PC, tela falsa fiel ao print + acessibilidade.js real",
+  "mapa": [
+    {
+      "numero": 1,
+      "rotulo": "Bonequinho de acessibilidade",
+      "x": 89,
+      "y": 641
+    },
+    {
+      "numero": 2,
+      "rotulo": "Pressione e segure",
+      "x": 247,
+      "y": 641
+    },
+    {
+      "numero": 11,
+      "rotulo": "Pressione e segure o botão",
+      "x": 210,
+      "y": 645
+    },
+    {
+      "numero": 12,
+      "rotulo": "Acessibilidade",
+      "x": 51,
+      "y": 151
+    },
+    {
+      "numero": 13,
+      "rotulo": "Ajuda e comentários",
+      "x": 105,
+      "y": 716
+    },
+    {
+      "numero": 14,
+      "rotulo": "Termos de uso",
+      "x": 270,
+      "y": 716
+    }
+  ],
+  "comandoSimulado": "falou um -> confirmou -> clicou numero 1; depois numero 2 segurado",
+  "painel": "sobreposto compacto recolhivel: abrir/fechar/recolher nao empurra a pagina nem desloca selos 1/2",
+  "passou": 21,
+  "falhou": 0,
+  "prova": "mapear/localizar nao clicam; clique so no modo chamado apos numero + confirmacao",
+  "naoProva": "reconhecimento de voz, TTS e toque no captcha real so o celular dele prova"
+}

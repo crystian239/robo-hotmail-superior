@@ -1,0 +1,58 @@
+{
+  "sucesso": true,
+  "limiteSegundos": 12,
+  "maxRotas": 4,
+  "rotas": [
+    "recarregando esta tela da Microsoft",
+    "conferindo sua conta em account.live.com",
+    "abrindo o Outlook para ver recuperação/caixa de entrada",
+    "abrindo a segurança da conta para a recuperação"
+  ],
+  "quadros": [
+    {
+      "tela": "captcha",
+      "estado": "captcha-manual",
+      "nota": "verificação humana manual: robô espera ele clicar no bonequinho e segurar"
+    },
+    {
+      "tela": "carregando",
+      "estado": "carregando-pos-captcha",
+      "nota": "Microsoft carregando há 0s depois da verificação humana; limite de 12s, sem esperar para sempre"
+    },
+    {
+      "tela": "carregando",
+      "estado": "vigia:6s",
+      "nota": "barra azul conta os segundos: carregando há 6s, se não sair em 6s o robô recarrega/confere a conta sozinho"
+    },
+    {
+      "tela": "carregando",
+      "estado": "vigia:12s",
+      "nota": "limite curto atingido: tentativa 1 de 4 — recarregando esta tela da Microsoft, sem perder o cadastro"
+    },
+    {
+      "tela": "carregando",
+      "estado": "carregando-pos-captcha",
+      "nota": "ainda girando depois de recarregar: tentativa 2 de 4 — conferindo sua conta em account.live.com"
+    },
+    {
+      "tela": "conta",
+      "estado": "conta-criada",
+      "nota": "conta criada detectada e dados salvos em contas-salvas.txt como criada - recuperação pendente"
+    },
+    {
+      "tela": "recuperacao",
+      "estado": "recuperacao",
+      "nota": "proteção/recuperação detectada: robô preencheu a recuperação e clicou Enviar código sozinho"
+    },
+    {
+      "tela": "codigo",
+      "estado": "codigo",
+      "nota": "código pego na recuperação preenche as 6 caixinhas mascaradas e clica Verificar"
+    },
+    {
+      "tela": "pronto",
+      "estado": "pronto",
+      "nota": "caixa de entrada aberta: mesmo registro do arquivo vira pronta, sem duplicar a conta"
+    }
+  ]
+}
